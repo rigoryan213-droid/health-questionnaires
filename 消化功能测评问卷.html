@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消化功能测评问卷</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f3;
+    color: #2c3e50;
+    padding-bottom: 100px;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+
+  .header {
+    background: linear-gradient(135deg, #2c5f4f 0%, #3a7d64 100%);
+    color: #fff;
+    padding: 24px 20px;
+    border-radius: 0 0 20px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 13px; opacity: 0.85; }
+  .back-link {
+    display: inline-block;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 13px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 12px;
+  }
+  .back-link:hover { background: rgba(255,255,255,0.15); }
+
+  .info-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .info-card .field { margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .info-card label { font-weight: 600; font-size: 14px; min-width: 50px; }
+  .info-card input {
+    border: 1px solid #dce1e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    flex: 1;
+    min-width: 120px;
+  }
+  .info-card .instruction {
+    background: #f8faf9;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #5a6c6a;
+    line-height: 1.8;
+  }
+
+  .question {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.15s;
+  }
+  .question:hover { box-shadow: 0 2px 14px rgba(0,0,0,0.08); }
+  .question.answered { border-left: 3px solid #3a7d64; }
+  .q-num { font-size: 12px; color: #3a7d64; font-weight: 700; margin-bottom: 4px; }
+  .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .option {
+    flex: 1;
+    min-width: 100px;
+    position: relative;
+  }
+  .option input { display: none; }
+  .option label {
+    display: block;
+    text-align: center;
+    padding: 10px 6px;
+    border: 1.5px solid #e0e5e4;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+    background: #fafbfb;
+  }
+  .option label:hover { border-color: #3a7d64; background: #f0f7f4; }
+  .option input:checked + label {
+    border-color: #3a7d64;
+    background: #e6f2ed;
+    color: #2c5f4f;
+    font-weight: 600;
+  }
+  .option .score-hint { font-size: 11px; color: #95a5a6; display: block; margin-top: 2px; }
+
+  .result-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box h2 { font-size: 22px; margin-bottom: 12px; }
+  .result-score { font-size: 48px; font-weight: 800; color: #2c5f4f; }
+  .result-grade { font-size: 18px; margin-top: 8px; }
+  .result-grade span {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .grade-A { background: #e8f5e9; color: #2e7d32; }
+  .grade-B { background: #fff8e1; color: #f57f17; }
+  .grade-C { background: #fff3e0; color: #e65100; }
+  .grade-D { background: #ffebee; color: #c62828; }
+  .result-detail { font-size: 13px; color: #7f8c8d; margin-top: 16px; line-height: 1.8; }
+
+  .btn-row { text-align: center; margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 32px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #3a7d64; color: #fff; }
+  .btn-primary:hover { background: #2c5f4f; }
+  .btn-secondary { background: #e8f0ed; color: #3a7d64; }
+  .btn-secondary:hover { background: #d0e0da; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .progress {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    padding: 12px 20px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #e0e5e4;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: #3a7d64; border-radius: 3px; transition: width 0.3s; }
+
+  .footer { text-align: center; padding: 20px; color: #95a5a6; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>消化功能测评问卷</h1>
+    <p>请根据过去三个月的症状完成评估</p>
+    <a class="back-link" href="index.html">← 返回首页</a>
+  </div>
+
+  <div class="progress" id="progressBar">
+    <span id="progressText">0/35 题已完成</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="info-card">
+    <div class="field">
+      <label>姓名</label>
+      <input type="text" id="userName" placeholder="请输入姓名">
+    </div>
+    <div class="field">
+      <label>日期</label>
+      <input type="date" id="userDate">
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <input type="text" id="userGender" placeholder="男 / 女" style="max-width:100px">
+    </div>
+    <div class="instruction">
+      <strong>填表说明：</strong>每题限选一项。A=很少或从未经历(0分) B=轻度/偶尔(1分) C=中度/经常(2分) D=严重/持续(3分)。满分105分。
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcScore()">查看结果</button>
+    <button class="btn btn-secondary" onclick="resetAll()">重新填写</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h2>评估结果</h2>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-grade" id="resultGrade"></div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+  <div class="footer">本问卷仅供健康评估参考，不作为医学诊断依据。如有疑虑请咨询专业医师。</div>
+</div>
+
+<script>
+const questions = [
+  "恶心或干呕",
+  "进食后上腹或下腹突出严重",
+  "对肉类食物失去兴趣",
+  "饭后常常打嗝或嗳气",
+  "经常胃不舒服",
+  "吃某些食物会过敏（瘙痒 / 红疹 / 大便异常）",
+  "禁食会胃不舒服（胃痛、胃酸等）",
+  "舌苔很厚重",
+  "经常胃灼热",
+  "有胃炎或慢性胃病",
+  "有胃食道反流未消化的食物",
+  "进食后 1~3 小时，消化不良",
+  "口臭",
+  "早上起床后口苦",
+  "体味很重",
+  "有贫血或缺铁",
+  "喝牛奶、吃辛辣食物或咖啡会腹泻",
+  "便秘，或腹泻，或交替腹泻与便秘",
+  "大便黑色",
+  "大便臭味很重",
+  "放屁气味很重",
+  "大便很细软",
+  "大便干燥（常有羊粪蛋状大便）",
+  "容易长痘痘、痤疮",
+  "头发干燥、易断",
+  "皮肤干燥、掉屑、蛇皮状",
+  "眼睛干燥",
+  "眼白泛黄",
+  "容易疲劳、头痛",
+  "吃高脂肪的食物容易恶心",
+  "经常做梦、睡不沉、多梦",
+  "夜间容易惊醒（尤其凌晨 1~3 点）",
+  "吃生冷食物容易不舒服",
+  "情绪波动、易怒、容易焦虑",
+  "两肋胀痛或有压迫感"
+];
+
+const optionLabels = ['A', 'B', 'C', 'D'];
+const optionTexts = ['很少或从未经历', '轻度（偶尔）', '中度（经常）', '严重（持续）'];
+const scores = [0, 1, 2, 3];
+
+function buildQuestions() {
+  const container = document.getElementById('questions');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="question" id="q${i}">
+      <div class="q-num">第 ${i + 1} 题 / 共 35 题</div>
+      <div class="q-text">${i + 1}. ${q}</div>
+      <div class="options">
+        ${optionLabels.map((l, j) => `
+          <div class="option">
+            <input type="radio" name="q${i}" id="q${i}_${l}" value="${scores[j]}" onchange="onAnswer(${i})">
+            <label for="q${i}_${l}">${l}<span class="score-hint">${scores[j]}分 · ${optionTexts[j]}</span></label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function onAnswer(i) {
+  document.getElementById('q' + i).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.question.answered').length;
+  document.getElementById('progressText').textContent = answered + '/35 题已完成';
+  document.getElementById('progressFill').style.width = (answered / 35 * 100) + '%';
+}
+
+function calcScore() {
+  let total = 0;
+  let counts = [0, 0, 0, 0]; // A, B, C, D
+  const unanswered = [];
+
+  for (let i = 0; i < 35; i++) {
+    const checked = document.querySelector('input[name="q' + i + '"]:checked');
+    if (checked) {
+      const val = parseInt(checked.value);
+      total += val;
+      if (val === 0) counts[0]++;
+      else if (val === 1) counts[1]++;
+      else if (val === 2) counts[2]++;
+      else counts[3]++;
+    } else {
+      unanswered.push(i + 1);
+    }
+  }
+
+  if (unanswered.length > 0) {
+    alert('还有以下题目未作答：第 ' + unanswered.join('、') + ' 题\n请完成所有题目后再查看结果。');
+    return;
+  }
+
+  let grade, gradeClass, desc;
+  if (total <= 20) { grade = 'A 级'; gradeClass = 'grade-A'; desc = '消化功能良好，继续保持健康饮食和生活习惯。'; }
+  else if (total <= 50) { grade = 'B 级'; gradeClass = 'grade-B'; desc = '轻度消化功能异常，建议关注饮食结构和进食习惯，适当调整。'; }
+  else if (total <= 70) { grade = 'C 级'; gradeClass = 'grade-C'; desc = '中度消化功能异常，建议咨询专业医师或营养师进行系统评估。'; }
+  else { grade = 'D 级'; gradeClass = 'grade-D'; desc = '重度消化功能异常，强烈建议尽快咨询专业医师进行全面检查。'; }
+
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  document.getElementById('resultScore').textContent = total + ' 分';
+  document.getElementById('resultGrade').innerHTML = '<span class="' + gradeClass + '">' + grade + '</span>';
+  document.getElementById('resultDetail').innerHTML =
+    'A选项（0分）：' + counts[0] + ' 题 × 0 = 0 分<br>' +
+    'B选项（1分）：' + counts[1] + ' 题 × 1 = ' + counts[1] + ' 分<br>' +
+    'C选项（2分）：' + counts[2] + ' 题 × 2 = ' + (counts[2] * 2) + ' 分<br>' +
+    'D选项（3分）：' + counts[3] + ' 题 × 3 = ' + (counts[3] * 3) + ' 分<br>' +
+    '<br><strong>' + desc + '</strong>';
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetAll() {
+  if (confirm('确定要清除所有答案重新填写吗？')) {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('answered'));
+    document.getElementById('resultBox').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// Init
+buildQuestions();
+document.getElementById('userDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

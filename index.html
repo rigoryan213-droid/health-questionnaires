@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康评估问卷</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f3;
+    color: #2c3e50;
+    min-height: 100vh;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .header {
+    text-align: center;
+    padding: 40px 20px 32px;
+    background: linear-gradient(135deg, #2c5f4f 0%, #3a7d64 100%);
+    color: #fff;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+  }
+  .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 14px; opacity: 0.85; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+  .card .icon { font-size: 32px; margin-bottom: 12px; }
+  .card h2 { font-size: 20px; margin-bottom: 6px; color: #2c5f4f; }
+  .card .meta { font-size: 13px; color: #7f8c8d; margin-top: 8px; }
+  .card .meta span {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2c5f4f;
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-right: 8px;
+    font-size: 12px;
+  }
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: #95a5a6;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>健康评估问卷</h1>
+    <p>共四份评估量表，请在相应页面中完成作答</p>
+  </div>
+
+  <a class="card" href="消化功能测评问卷.html">
+    <div class="icon">🫃</div>
+    <h2>消化功能测评问卷</h2>
+    <p>评估消化系统功能状况，涵盖胃部、口腔、食物反应、排便、皮肤、精力睡眠等 6 个维度</p>
+    <div class="meta"><span>35 题</span><span>0~3 分制</span><span>满分 105</span></div>
+  </a>
+
+  <a class="card" href="代谢功能紊乱评估.html">
+    <div class="icon">⚖️</div>
+    <h2>代谢功能紊乱评估</h2>
+    <p>通过症状选择倾向判断代谢失衡主导类型：甲状腺型/肝型/肾上腺型/卵巢型</p>
+    <div class="meta"><span>16 题</span><span>A~E 选项</span><span>类型判定</span></div>
+  </a>
+
+  <a class="card" href="断食耐受性评估.html">
+    <div class="icon">🔥</div>
+    <h2>断食耐受性评估</h2>
+    <p>评估代谢灵活性——身体在"进食"与"断食"状态之间切换的能力</p>
+    <div class="meta"><span>20 题</span><span>0/3/5 分制</span><span>满分 100</span></div>
+  </a>
+
+  <a class="card" href="肝脏代谢功能评估.html">
+    <div class="icon">💪</div>
+    <h2>肝脏代谢功能评估</h2>
+    <p>筛查肝胆手术史、蛋白质脂肪消化感受、腹部体型等肝脏代谢相关指标</p>
+    <div class="meta"><span>7 题</span><span>是/否</span><span>≥5分异常</span></div>
+  </a>
+
+  <div class="footer">
+    本问卷仅供健康评估参考，不作为医学诊断依据。如有疑虑请咨询专业医师。
+  </div>
+</div>
+</body>
+</html>

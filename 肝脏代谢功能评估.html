@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>肝脏代谢功能评估</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f3; color: #2c3e50; padding-bottom: 100px;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .header {
+    background: linear-gradient(135deg, #2c5f4f 0%, #3a7d64 100%);
+    color: #fff; padding: 24px 20px; border-radius: 0 0 20px 20px;
+    margin-bottom: 24px; text-align: center;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 13px; opacity: 0.85; }
+  .back-link {
+    display: inline-block; color: rgba(255,255,255,0.9); text-decoration: none;
+    font-size: 13px; margin-top: 8px; padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
+  }
+  .back-link:hover { background: rgba(255,255,255,0.15); }
+
+  .info-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 20px; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .info-card .field { margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .info-card label { font-weight: 600; font-size: 14px; min-width: 50px; }
+  .info-card input {
+    border: 1px solid #dce1e0; border-radius: 8px; padding: 8px 12px;
+    font-size: 14px; flex: 1; min-width: 120px;
+  }
+  .info-card .instruction {
+    background: #f8faf9; border-radius: 8px; padding: 14px; margin-top: 12px;
+    font-size: 13px; color: #5a6c6a; line-height: 1.8;
+  }
+
+  .question {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  }
+  .question.answered { border-left: 3px solid #3a7d64; }
+  .q-num { font-size: 12px; color: #3a7d64; font-weight: 700; margin-bottom: 6px; }
+  .q-text { font-size: 15px; font-weight: 600; line-height: 1.5; }
+  .options { display: flex; gap: 12px; margin-top: 14px; }
+  .option { position: relative; }
+  .option input { display: none; }
+  .option label {
+    display: inline-block; padding: 10px 28px;
+    border: 1.5px solid #e0e5e4; border-radius: 10px;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all 0.15s; background: #fafbfb;
+  }
+  .option label:hover { border-color: #3a7d64; background: #f0f7f4; }
+  .option input:checked + label {
+    border-color: #3a7d64; color: #fff;
+    font-weight: 600;
+  }
+  .option input[value="5"]:checked + label { background: #c62828; border-color: #c62828; }
+  .option input[value="0"]:checked + label { background: #3a7d64; border-color: #3a7d64; }
+
+  .result-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    margin-top: 24px; text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08); display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box h2 { font-size: 20px; margin-bottom: 12px; }
+  .result-score { font-size: 48px; font-weight: 800; }
+  .result-normal { color: #2e7d32; }
+  .result-abnormal { color: #c62828; }
+  .result-grade { font-size: 18px; margin-top: 8px; }
+  .result-grade span {
+    display: inline-block; padding: 6px 20px; border-radius: 20px; font-weight: 700;
+  }
+  .grade-normal { background: #e8f5e9; color: #2e7d32; }
+  .grade-abnormal { background: #ffebee; color: #c62828; }
+  .result-detail { font-size: 13px; color: #7f8c8d; margin-top: 16px; line-height: 1.8; }
+
+  .btn-row { text-align: center; margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 32px; border-radius: 24px; font-size: 15px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #3a7d64; color: #fff; }
+  .btn-primary:hover { background: #2c5f4f; }
+  .btn-secondary { background: #e8f0ed; color: #3a7d64; }
+  .btn-secondary:hover { background: #d0e0da; }
+
+  .progress {
+    position: sticky; top: 0; background: #fff; padding: 12px 20px;
+    border-radius: 0 0 12px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 10; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;
+  }
+  .progress-bar { flex: 1; height: 6px; background: #e0e5e4; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3a7d64; border-radius: 3px; transition: width 0.3s; }
+  .footer { text-align: center; padding: 20px; color: #95a5a6; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>肝脏代谢功能评估</h1>
+    <p>请根据您的实际情况回答以下问题</p>
+    <a class="back-link" href="index.html">← 返回首页</a>
+  </div>
+
+  <div class="progress" id="progressBar">
+    <span id="progressText">0/7 题已完成</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="info-card">
+    <div class="field">
+      <label>姓名</label>
+      <input type="text" id="userName" placeholder="请输入姓名">
+    </div>
+    <div class="field">
+      <label>日期</label>
+      <input type="date" id="userDate">
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <input type="text" id="userGender" placeholder="男 / 女" style="max-width:100px">
+    </div>
+    <div class="instruction">
+      <strong>填表说明：</strong>共7题。每题选"是"得5分，"否"得0分。若任意一题选"是"（≥5分），则考虑肝功能异常，建议进一步评估。
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcScore()">查看结果</button>
+    <button class="btn btn-secondary" onclick="resetAll()">重新填写</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h2>肝脏代谢评估结果</h2>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-grade" id="resultGrade"></div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+  <div class="footer">本问卷仅供健康评估参考，不作为医学诊断依据。如有疑虑请咨询专业医师。</div>
+</div>
+
+<script>
+const questions = [
+  "你是否切除了胆囊？",
+  "你是否现在有或曾有过胆结石？",
+  "使用过高蛋白饮食法减肥，并无法有效减肥。",
+  "不喜欢吃高蛋白食物。",
+  "吃富含脂肪或油腻的食物时，容易消化不良，尤其是晚上。",
+  "曾有过肝脏问题。",
+  "有\"啤酒肚\"一样的大肚子。"
+];
+
+function buildQuestions() {
+  const container = document.getElementById('questions');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="question" id="q${i}">
+      <div class="q-num">第 ${i + 1} 题 / 共 7 题</div>
+      <div class="q-text">${i + 1}. ${q}</div>
+      <div class="options">
+        <div class="option">
+          <input type="radio" name="q${i}" id="q${i}_yes" value="5" onchange="onAnswer(${i})">
+          <label for="q${i}_yes">是（5分）</label>
+        </div>
+        <div class="option">
+          <input type="radio" name="q${i}" id="q${i}_no" value="0" onchange="onAnswer(${i})">
+          <label for="q${i}_no">否（0分）</label>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+let earlyStop = false;
+
+function onAnswer(i) {
+  document.getElementById('q' + i).classList.add('answered');
+  updateProgress();
+
+  // 检查是否选了"是"，如果是则立即终止
+  const checkedYes = document.querySelector('input[name="q' + i + '"][value="5"]:checked');
+  if (checkedYes && !earlyStop) {
+    earlyStop = true;
+    // 隐藏未作答的题目
+    for (let j = 0; j < 7; j++) {
+      if (j !== i) {
+        const qEl = document.getElementById('q' + j);
+        if (!qEl.classList.contains('answered')) {
+          qEl.style.display = 'none';
+        }
+      }
+    }
+    // 立即显示结果
+    setTimeout(() => showAbnormalResult(i + 1, questions[i]), 300);
+  }
+}
+
+function showAbnormalResult(qNum, qText) {
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  document.getElementById('resultScore').className = 'result-score result-abnormal';
+  document.getElementById('resultScore').textContent = '≥5 分';
+  document.getElementById('resultGrade').innerHTML = '<span class="grade-abnormal">肝功能可能有异常</span>';
+  document.getElementById('resultDetail').innerHTML =
+    '第 ' + qNum + ' 题选择了"是"：<strong>' + qText + '</strong><br>' +
+    '<br><strong>建议进一步进行肝脏代谢功能评估。</strong><br>' +
+    '其余题目无需继续作答。';
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.question.answered').length;
+  document.getElementById('progressText').textContent = answered + '/7 题已完成';
+  document.getElementById('progressFill').style.width = (answered / 7 * 100) + '%';
+}
+
+function calcScore() {
+  // 如果已经提前终止，直接滚动到结果
+  if (earlyStop) {
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  let total = 0;
+  let yesCount = 0;
+  const unanswered = [];
+  const yesItems = [];
+
+  for (let i = 0; i < 7; i++) {
+    const checked = document.querySelector('input[name="q' + i + '"]:checked');
+    if (checked) {
+      const val = parseInt(checked.value);
+      total += val;
+      if (val === 5) {
+        yesCount++;
+        yesItems.push((i + 1) + '. ' + questions[i]);
+      }
+    } else {
+      unanswered.push(i + 1);
+    }
+  }
+
+  if (unanswered.length > 0) {
+    alert('还有以下题目未作答：第 ' + unanswered.join('、') + ' 题\n请完成所有题目后再查看结果。');
+    return;
+  }
+
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+
+  const scoreEl = document.getElementById('resultScore');
+  const gradeEl = document.getElementById('resultGrade');
+  const detailEl = document.getElementById('resultDetail');
+
+  if (total === 0) {
+    scoreEl.className = 'result-score result-normal';
+    scoreEl.textContent = total + ' 分';
+    gradeEl.innerHTML = '<span class="grade-normal">正常</span>';
+    detailEl.innerHTML =
+      '选"是"：0 题 × 5 = 0 分<br>' +
+      '选"否"：7 题 × 0 = 0 分<br>' +
+      '<br><strong>肝脏代谢功能正常。</strong>各指标均未发现明显异常。';
+  } else {
+    scoreEl.className = 'result-score result-abnormal';
+    scoreEl.textContent = total + ' 分';
+    gradeEl.innerHTML = '<span class="grade-abnormal">异常（≥5分）</span>';
+    detailEl.innerHTML =
+      '选"是"：' + yesCount + ' 题 × 5 = ' + total + ' 分<br>' +
+      '选"否"：' + (7 - yesCount) + ' 题 × 0 = 0 分<br>' +
+      '<br><strong>肝脏代谢功能可能存在异常，建议进一步评估。</strong><br><br>' +
+      '标记为"是"的项目：<br>' + yesItems.join('<br>');
+  }
+
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetAll() {
+  if (confirm('确定要清除所有答案重新填写吗？')) {
+    earlyStop = false;
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.question').forEach(q => {
+      q.classList.remove('answered');
+      q.style.display = '';
+    });
+    document.getElementById('resultBox').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+buildQuestions();
+document.getElementById('userDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

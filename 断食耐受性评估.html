@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>断食耐受性评估</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f3; color: #2c3e50; padding-bottom: 100px;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .header {
+    background: linear-gradient(135deg, #2c5f4f 0%, #3a7d64 100%);
+    color: #fff; padding: 24px 20px; border-radius: 0 0 20px 20px;
+    margin-bottom: 24px; text-align: center;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 13px; opacity: 0.85; }
+  .back-link {
+    display: inline-block; color: rgba(255,255,255,0.9); text-decoration: none;
+    font-size: 13px; margin-top: 8px; padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
+  }
+  .back-link:hover { background: rgba(255,255,255,0.15); }
+
+  .info-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 20px; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .info-card .field { margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .info-card label { font-weight: 600; font-size: 14px; min-width: 50px; }
+  .info-card input {
+    border: 1px solid #dce1e0; border-radius: 8px; padding: 8px 12px;
+    font-size: 14px; flex: 1; min-width: 120px;
+  }
+  .info-card .instruction {
+    background: #f8faf9; border-radius: 8px; padding: 14px; margin-top: 12px;
+    font-size: 13px; color: #5a6c6a; line-height: 1.8;
+  }
+
+  .question {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  }
+  .question.answered { border-left: 3px solid #3a7d64; }
+  .q-num { font-size: 12px; color: #3a7d64; font-weight: 700; margin-bottom: 4px; }
+  .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .option { flex: 1; min-width: 100px; position: relative; }
+  .option input { display: none; }
+  .option label {
+    display: block; text-align: center; padding: 10px 6px;
+    border: 1.5px solid #e0e5e4; border-radius: 10px;
+    cursor: pointer; font-size: 13px; transition: all 0.15s; background: #fafbfb;
+  }
+  .option label:hover { border-color: #3a7d64; background: #f0f7f4; }
+  .option input:checked + label {
+    border-color: #3a7d64; background: #e6f2ed; color: #2c5f4f; font-weight: 600;
+  }
+  .option .score-hint { font-size: 11px; color: #95a5a6; display: block; margin-top: 2px; }
+
+  .result-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    margin-top: 24px; text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08); display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box h2 { font-size: 20px; margin-bottom: 12px; }
+  .result-score { font-size: 48px; font-weight: 800; color: #2c5f4f; }
+  .result-grade { font-size: 18px; margin-top: 8px; }
+  .result-grade span {
+    display: inline-block; padding: 6px 20px; border-radius: 20px; font-weight: 700;
+  }
+  .grade-good { background: #e8f5e9; color: #2e7d32; }
+  .grade-ok { background: #fff8e1; color: #f57f17; }
+  .grade-poor { background: #ffebee; color: #c62828; }
+  .result-detail { font-size: 13px; color: #7f8c8d; margin-top: 16px; line-height: 1.8; }
+
+  .btn-row { text-align: center; margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 32px; border-radius: 24px; font-size: 15px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #3a7d64; color: #fff; }
+  .btn-primary:hover { background: #2c5f4f; }
+  .btn-secondary { background: #e8f0ed; color: #3a7d64; }
+  .btn-secondary:hover { background: #d0e0da; }
+
+  .progress {
+    position: sticky; top: 0; background: #fff; padding: 12px 20px;
+    border-radius: 0 0 12px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 10; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;
+  }
+  .progress-bar { flex: 1; height: 6px; background: #e0e5e4; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3a7d64; border-radius: 3px; transition: width 0.3s; }
+  .footer { text-align: center; padding: 20px; color: #95a5a6; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>断食耐受性评估</h1>
+    <p>评估轻断食策略 — 代谢灵活性测评</p>
+    <a class="back-link" href="index.html">← 返回首页</a>
+  </div>
+
+  <div class="progress" id="progressBar">
+    <span id="progressText">0/20 题已完成</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="info-card">
+    <div class="field">
+      <label>姓名</label>
+      <input type="text" id="userName" placeholder="请输入姓名">
+    </div>
+    <div class="field">
+      <label>日期</label>
+      <input type="date" id="userDate">
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <input type="text" id="userGender" placeholder="男 / 女" style="max-width:100px">
+    </div>
+    <div class="instruction">
+      <strong>填表说明：</strong>请根据近3个月的真实情况作答。共20题，满分100分。<br>
+      不符合 = 0分 &nbsp; 偶尔符合 = 3分 &nbsp; 完全符合 = 5分<br>
+      得分越高说明对食物的依赖越强，断食耐受性越差。
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcScore()">查看结果</button>
+    <button class="btn btn-secondary" onclick="resetAll()">重新填写</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h2>代谢灵活性评估结果</h2>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-grade" id="resultGrade"></div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+  <div class="footer">本问卷仅供健康评估参考，不作为医学诊断依据。如有疑虑请咨询专业医师。</div>
+</div>
+
+<script>
+const questions = [
+  "目前依然有明显消化系统症状（反酸、嗳气、打嗝、放屁、胃肠道不适等）",
+  "在两餐之间，常常需要吃零食",
+  "餐后有明显的困倦、疲劳",
+  "你对碳水化合物（糖、米、面等主食）有频繁或持续的渴望",
+  "每天起床后都要立即吃早餐",
+  "经常在晚饭后饿/馋，喜欢睡前吃夜宵、吃零食",
+  "如果不吃东西大脑就转不动，无法集中注意力，饿的时候甚至无法思考",
+  "早上依赖咖啡因（或糖）来提神，不然清醒不过来",
+  "在训练前后一定要加餐，不然会练不动或感到很饥饿",
+  "如果吃不到饭，你可能会感到头晕、心慌、低血糖",
+  "你常常想着\"一会儿吃什么\"，这件事占用了你很多时间",
+  "你经常在饭后不久就感到饥饿",
+  "面对甜食，你无法做到\"只吃一点\"，通常都是\"吃爽为止\"",
+  "如果无法按时吃饭，你就会感到焦虑",
+  "当你的脑力工作消耗比较大时，需要靠碳水化合物或含糖饮料来维持精力",
+  "觉得自己被食欲、饥饿感、食物控制",
+  "无法拒绝碳水，抵抗米面、甜品的诱惑",
+  "即便不饿，也想吃点什么",
+  "你经常用食物来缓解压力",
+  "你经常有头脑不清楚，头昏昏沉沉的感觉"
+];
+
+const optionValues = [0, 3, 5];
+const optionLabels = [
+  ['A. 不符合', 'B. 偶尔符合', 'C. 完全符合'],
+  ['0分 · 该描述与情况不符', '3分 · 偶尔出现该情况', '5分 · 完全或经常符合']
+];
+
+function buildQuestions() {
+  const container = document.getElementById('questions');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="question" id="q${i}">
+      <div class="q-num">第 ${i + 1} 题 / 共 20 题</div>
+      <div class="q-text">${i + 1}. ${q}</div>
+      <div class="options">
+        ${[0, 1, 2].map(j => `
+          <div class="option">
+            <input type="radio" name="q${i}" id="q${i}_${j}" value="${optionValues[j]}" onchange="onAnswer(${i})">
+            <label for="q${i}_${j}">${optionLabels[0][j]}<span class="score-hint">${optionLabels[1][j]}</span></label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function onAnswer(i) {
+  document.getElementById('q' + i).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.question.answered').length;
+  document.getElementById('progressText').textContent = answered + '/20 题已完成';
+  document.getElementById('progressFill').style.width = (answered / 20 * 100) + '%';
+}
+
+function calcScore() {
+  let total = 0;
+  const counts = [0, 0, 0]; // 0分, 3分, 5分
+  const unanswered = [];
+
+  for (let i = 0; i < 20; i++) {
+    const checked = document.querySelector('input[name="q' + i + '"]:checked');
+    if (checked) {
+      const val = parseInt(checked.value);
+      total += val;
+      if (val === 0) counts[0]++;
+      else if (val === 3) counts[1]++;
+      else counts[2]++;
+    } else {
+      unanswered.push(i + 1);
+    }
+  }
+
+  if (unanswered.length > 0) {
+    alert('还有以下题目未作答：第 ' + unanswered.join('、') + ' 题\n请完成所有题目后再查看结果。');
+    return;
+  }
+
+  let grade, gradeClass, desc;
+  if (total <= 20) {
+    grade = '优秀'; gradeClass = 'grade-good';
+    desc = '代谢灵活性很好，身体能够灵活地在"进食"与"断食"状态之间切换，可进行多种断食法。';
+  } else if (total <= 60) {
+    grade = '良好'; gradeClass = 'grade-ok';
+    desc = '代谢比较灵活，对食物有一定依赖但整体可控。建议断食日摄入2餐，逐步提升代谢灵活性。';
+  } else {
+    grade = '需改善'; gradeClass = 'grade-poor';
+    desc = '代谢灵活性较差，身体对食物的依赖较强。建议先进行低碳饮食调整，暂不适合断食。待代谢灵活性改善后再考虑断食策略。';
+  }
+
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  document.getElementById('resultScore').textContent = total + ' 分';
+  document.getElementById('resultGrade').innerHTML = '<span class="' + gradeClass + '">' + grade + '</span>';
+  document.getElementById('resultDetail').innerHTML =
+    'A（不符合 / 0分）：' + counts[0] + ' 题 × 0 = 0 分<br>' +
+    'B（偶尔符合 / 3分）：' + counts[1] + ' 题 × 3 = ' + (counts[1] * 3) + ' 分<br>' +
+    'C（完全符合 / 5分）：' + counts[2] + ' 题 × 5 = ' + (counts[2] * 5) + ' 分<br>' +
+    '<br><strong>' + desc + '</strong>';
+
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetAll() {
+  if (confirm('确定要清除所有答案重新填写吗？')) {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('answered'));
+    document.getElementById('resultBox').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+buildQuestions();
+document.getElementById('userDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

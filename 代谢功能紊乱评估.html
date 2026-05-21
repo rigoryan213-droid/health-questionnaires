@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代谢功能紊乱评估</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f3; color: #2c3e50; padding-bottom: 100px;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+  .header {
+    background: linear-gradient(135deg, #2c5f4f 0%, #3a7d64 100%);
+    color: #fff; padding: 24px 20px; border-radius: 0 0 20px 20px;
+    margin-bottom: 24px; text-align: center;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 13px; opacity: 0.85; }
+  .back-link {
+    display: inline-block; color: rgba(255,255,255,0.9); text-decoration: none;
+    font-size: 13px; margin-top: 8px; padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
+  }
+  .back-link:hover { background: rgba(255,255,255,0.15); }
+
+  .info-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 20px; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .info-card .field { margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .info-card label { font-weight: 600; font-size: 14px; min-width: 50px; }
+  .info-card input {
+    border: 1px solid #dce1e0; border-radius: 8px; padding: 8px 12px;
+    font-size: 14px; flex: 1; min-width: 120px;
+  }
+  .info-card .instruction {
+    background: #f8faf9; border-radius: 8px; padding: 14px; margin-top: 12px;
+    font-size: 13px; color: #5a6c6a; line-height: 1.8;
+  }
+
+  .question {
+    background: #fff; border-radius: 12px; padding: 20px;
+    margin-bottom: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  }
+  .question.answered { border-left: 3px solid #3a7d64; }
+  .q-num { font-size: 12px; color: #3a7d64; font-weight: 700; margin-bottom: 4px; }
+  .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .option { position: relative; }
+  .option input { display: none; }
+  .option label {
+    display: block; padding: 10px 14px;
+    border: 1.5px solid #e0e5e4; border-radius: 10px;
+    cursor: pointer; font-size: 14px; transition: all 0.15s; background: #fafbfb;
+  }
+  .option label:hover { border-color: #3a7d64; background: #f0f7f4; }
+  .option input:checked + label {
+    border-color: #3a7d64; background: #e6f2ed; color: #2c5f4f; font-weight: 600;
+  }
+
+  .type-tag { display: inline-block; margin-left: 8px; font-size: 11px; padding: 1px 8px; border-radius: 8px; font-weight: 500; }
+  .tag-A { background: #e3f2fd; color: #1565c0; }
+  .tag-B { background: #fce4ec; color: #880e4f; }
+  .tag-C { background: #f3e5f5; color: #6a1b9a; }
+  .tag-D { background: #fff3e0; color: #e65100; }
+  .tag-E { background: #e0e0e0; color: #424242; }
+
+  .result-box {
+    background: #fff; border-radius: 16px; padding: 24px;
+    margin-top: 24px; text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08); display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box h2 { font-size: 20px; margin-bottom: 16px; }
+  .result-type { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .result-detail { font-size: 13px; color: #5a6c6a; line-height: 2; }
+  .count-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .count-item {
+    padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px;
+    min-width: 70px; background: #f8faf9;
+  }
+  .count-item.top { outline: 2px solid #3a7d64; background: #e6f2ed; }
+
+  .btn-row { text-align: center; margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 32px; border-radius: 24px; font-size: 15px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #3a7d64; color: #fff; }
+  .btn-primary:hover { background: #2c5f4f; }
+  .btn-secondary { background: #e8f0ed; color: #3a7d64; }
+  .btn-secondary:hover { background: #d0e0da; }
+
+  .progress {
+    position: sticky; top: 0; background: #fff; padding: 12px 20px;
+    border-radius: 0 0 12px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 10; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600;
+  }
+  .progress-bar { flex: 1; height: 6px; background: #e0e5e4; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3a7d64; border-radius: 3px; transition: width 0.3s; }
+  .footer { text-align: center; padding: 20px; color: #95a5a6; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>代谢功能紊乱评估</h1>
+    <p>请选择最符合您情况的选项</p>
+    <a class="back-link" href="index.html">← 返回首页</a>
+  </div>
+
+  <div class="progress" id="progressBar">
+    <span id="progressText">0/16 题已完成</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="info-card">
+    <div class="field">
+      <label>姓名</label>
+      <input type="text" id="userName" placeholder="请输入姓名">
+    </div>
+    <div class="field">
+      <label>日期</label>
+      <input type="date" id="userDate">
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <input type="text" id="userGender" placeholder="男 / 女" style="max-width:100px">
+    </div>
+    <div class="instruction">
+      <strong>填表说明：</strong>共16题，每题选最符合的一项。完成后统计 A~D 各被选中的次数，最多的即为主导代谢失衡类型。E 表示无明显问题。
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcScore()">查看结果</button>
+    <button class="btn btn-secondary" onclick="resetAll()">重新填写</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h2>代谢类型评估结果</h2>
+    <div class="count-row" id="countRow"></div>
+    <div class="result-type" id="resultType"></div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+  <div class="footer">本问卷仅供健康评估参考，不作为医学诊断依据。如有疑虑请咨询专业医师。</div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: '以下哪种"饮食偏好"最符合你的情况？',
+    options: [
+      { key: 'A', text: '渴望甜食、米面等碳水化合物', type: '甲状腺型' },
+      { key: 'B', text: '渴望吃重口味的东西（酥脆的、咸的、辣的等）或黑巧克力', type: '肝型' },
+      { key: 'C', text: '渴望吃精加工食品或薯片薯条等零食', type: '肾上腺型' },
+      { key: 'D', text: '渴望吃冰激凌、牛奶、酸奶、奶酪等奶制品', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"情绪问题"最常在你的身上发生？',
+    options: [
+      { key: 'A', text: '常常感到情绪低落或无助', type: '甲状腺型' },
+      { key: 'B', text: '容易焦虑和紧张', type: '肝型' },
+      { key: 'C', text: '早上容易烦躁、心情不好、发脾气、情绪化', type: '肾上腺型' },
+      { key: 'D', text: '每个月都会有一段时间比较情绪化和烦躁', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体情况"最符合你的情况？',
+    options: [
+      { key: 'A', text: '吃了水果或其它零食后感觉很好', type: '甲状腺型' },
+      { key: 'B', text: '需要咖啡或其他饮料来提神', type: '肝型' },
+      { key: 'C', text: '右侧肋骨下方和胃部靠下位置常感到紧张和压迫', type: '肾上腺型' },
+      { key: 'D', text: '月经来潮时容易发生便秘', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"生理问题"对你来说最严重？',
+    options: [
+      { key: 'A', text: '指甲容易断裂，且有明显的竖纹', type: '甲状腺型' },
+      { key: 'B', text: '作为女性，面部毛发、胡子旺盛', type: '肝型' },
+      { key: 'C', text: '右肩颈部位常觉得酸痛和紧张', type: '肾上腺型' },
+      { key: 'D', text: '后臀下方常觉得疼痛', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种描述更符合你的"身材特点"？',
+    options: [
+      { key: 'A', text: '浑身胖得很均匀', type: '甲状腺型' },
+      { key: 'B', text: '腹部赘肉突出且松软下垂', type: '肝型' },
+      { key: 'C', text: '有一个突出的"啤酒肚"大肚皮', type: '肾上腺型' },
+      { key: 'D', text: '胃部下方的腰部、大腿根部、臀部赘肉很多', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种描述更符合你的"外貌特征"？',
+    options: [
+      { key: 'A', text: '皮肤干燥，尤其手背和肘部', type: '甲状腺型' },
+      { key: 'B', text: '脚踝肿胀，脚踝部位常有袜子勒痕', type: '肝型' },
+      { key: 'C', text: '有头皮屑，眉毛上方额头部位皮肤容易干裂', type: '肾上腺型' },
+      { key: 'D', text: '月经周期性脱发', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '舌头两侧的齿痕很重', type: '甲状腺型' },
+      { key: 'B', text: '大腿肌肉比较少，站起比较费力', type: '肝型' },
+      { key: 'C', text: '尿液颜色深黄、气味比较重', type: '肾上腺型' },
+      { key: 'D', text: '面部潮红发烫', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '脱发，眉毛稀疏，尾部1/3基本消失', type: '甲状腺型' },
+      { key: 'B', text: '蹲起站立时动作太快容易头晕', type: '肝型' },
+      { key: 'C', text: '脚发热容易肿胀', type: '肾上腺型' },
+      { key: 'D', text: '月经周期性头晕/头脑不清醒', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '晚上睡觉时脚很凉，需穿袜子不然会被冻醒', type: '甲状腺型' },
+      { key: 'B', text: '身体各处有慢性炎症（瘙痒、红肿、痘痘、疹子等）', type: '肝型' },
+      { key: 'C', text: '早上容易头痛头晕', type: '肾上腺型' },
+      { key: 'D', text: '月经量比较大、血块多', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种情况更符合你的"身体特征"？',
+    options: [
+      { key: 'A', text: '眼部容易浮肿', type: '甲状腺型' },
+      { key: 'B', text: '爬楼梯或运动时气喘吁吁、上气不接下气', type: '肝型' },
+      { key: 'C', text: '有皮肤问题（牛皮癣、湿疹、色斑）', type: '肾上腺型' },
+      { key: 'D', text: '性欲下降', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '拜拜肉较明显', type: '甲状腺型' },
+      { key: 'B', text: '上下眼皮容易跳', type: '肝型' },
+      { key: 'C', text: '早上起不来、晚上睡不着的夜猫子', type: '肾上腺型' },
+      { key: 'D', text: '月经前一天体重增长明显', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '头发干枯、容易脱落', type: '甲状腺型' },
+      { key: 'B', text: '在夜间1:00~3:00容易惊醒', type: '肝型' },
+      { key: 'C', text: '舌头中间有很深的"裂缝"，舌苔厚重', type: '肾上腺型' },
+      { key: 'D', text: '上半身瘦、下半身胖', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种情况对你来说最常发生？',
+    options: [
+      { key: 'A', text: '使用卷发器后无法让头发保持卷曲（发质很硬）', type: '甲状腺型' },
+      { key: 'B', text: '夜间/睡觉时小腿容易抽筋', type: '肝型' },
+      { key: 'C', text: '晚上身体容易很痒', type: '肾上腺型' },
+      { key: 'D', text: '每个月都有一段时间很容易浮肿', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '晚上七八点时非常困倦，早上又醒得很早', type: '甲状腺型' },
+      { key: 'B', text: '晚上比白天更容易跑厕所', type: '肝型' },
+      { key: 'C', text: '眼球上的"眼白"偏黄', type: '肾上腺型' },
+      { key: 'D', text: '有或曾有乳腺或卵巢囊肿', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '懒得动，能坐着不站着', type: '甲状腺型' },
+      { key: 'B', text: '有异常钙沉积（滑囊炎、肌腱炎、肾结石、骨刺、耳垢、白内障等）', type: '肝型' },
+      { key: 'C', text: '需要到点吃饭，一饿肚子就容易烦躁、情绪化', type: '肾上腺型' },
+      { key: 'D', text: '产后减脂困难', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  },
+  {
+    text: '以下哪种"身体症状"对你来说最严重？',
+    options: [
+      { key: 'A', text: '曾经使用"低热量-节食"减肥法', type: '甲状腺型' },
+      { key: 'B', text: '对压力状况没有耐心，容易变得烦躁和极端化', type: '肝型' },
+      { key: 'C', text: '右侧肩颈常常容易酸痛僵硬', type: '肾上腺型' },
+      { key: 'D', text: '在生理期附近膝盖更容易紧张和酸痛', type: '卵巢型' },
+      { key: 'E', text: '没有以上问题', type: '无' }
+    ]
+  }
+];
+
+const typeNames = {
+  'A': '甲状腺功能失衡型',
+  'B': '肝功能失衡型',
+  'C': '肾上腺功能失衡型',
+  'D': '卵巢功能失衡型',
+  'E': '无明显代谢紊乱'
+};
+
+const typeDescs = {
+  'A': '渴望碳水、情绪低落、全身均匀性肥胖、皮肤干燥、指甲竖纹',
+  'B': '渴望重口味、焦虑紧张、啤酒肚、头皮屑、眼白偏黄、右肩颈酸痛',
+  'C': '渴望精加工零食、晨起烦躁、腹部松软下垂、夜猫子、面部潮红',
+  'D': '渴望奶制品、经期情绪化、下半身胖、经期脱发/浮肿、乳腺/卵巢囊肿',
+  'E': '各维度均无明显异常表现'
+};
+
+function buildQuestions() {
+  const container = document.getElementById('questions');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="question" id="q${i}">
+      <div class="q-num">第 ${i + 1} 题 / 共 16 题</div>
+      <div class="q-text">${i + 1}. ${q.text}</div>
+      <div class="options">
+        ${q.options.map(o => `
+          <div class="option">
+            <input type="radio" name="q${i}" id="q${i}_${o.key}" value="${o.key}" onchange="onAnswer(${i})">
+            <label for="q${i}_${o.key}">
+              ${o.key}. ${o.text}
+            </label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function onAnswer(i) {
+  document.getElementById('q' + i).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.question.answered').length;
+  document.getElementById('progressText').textContent = answered + '/16 题已完成';
+  document.getElementById('progressFill').style.width = (answered / 16 * 100) + '%';
+}
+
+function calcScore() {
+  const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+  const unanswered = [];
+
+  for (let i = 0; i < 16; i++) {
+    const checked = document.querySelector('input[name="q' + i + '"]:checked');
+    if (checked) {
+      counts[checked.value]++;
+    } else {
+      unanswered.push(i + 1);
+    }
+  }
+
+  if (unanswered.length > 0) {
+    alert('还有以下题目未作答：第 ' + unanswered.join('、') + ' 题\n请完成所有题目后再查看结果。');
+    return;
+  }
+
+  const maxKey = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+  const typeName = typeNames[maxKey];
+  const typeDesc = typeDescs[maxKey];
+
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+
+  document.getElementById('countRow').innerHTML = ['A','B','C','D','E'].map(k => {
+    const isTop = k === maxKey;
+    return '<div class="count-item' + (isTop ? ' top' : '') + '">' + k + '：' + counts[k] + ' 次<br><small>' + typeNames[k] + '</small></div>';
+  }).join('');
+
+  document.getElementById('resultType').innerHTML = '主导类型：<span style="color:#3a7d64">' + typeName + '</span>';
+  document.getElementById('resultDetail').innerHTML =
+    '选项 A：' + counts.A + ' 次 — 甲状腺功能失衡型<br>' +
+    '选项 B：' + counts.B + ' 次 — 肝功能失衡型<br>' +
+    '选项 C：' + counts.C + ' 次 — 肾上腺功能失衡型<br>' +
+    '选项 D：' + counts.D + ' 次 — 卵巢功能失衡型<br>' +
+    '选项 E：' + counts.E + ' 次 — 无明显代谢紊乱<br>' +
+    '<br><strong>典型表现：</strong>' + typeDesc;
+
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetAll() {
+  if (confirm('确定要清除所有答案重新填写吗？')) {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('answered'));
+    document.getElementById('resultBox').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+buildQuestions();
+document.getElementById('userDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
